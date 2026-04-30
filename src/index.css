@@ -1,0 +1,61 @@
+@import url('https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Alexandria", "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  @apply bg-[#0c0c14] text-white overflow-x-hidden;
+  direction: rtl;
+  width: 100vw;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Ensure modals are scrollable on small screens */
+.modal-content {
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.arabic-font {
+  font-family: 'Alexandria', sans-serif;
+}
+
+.glass {
+  @apply bg-white/5 backdrop-blur-xl border border-white/10;
+}
+
+.glass-card {
+  @apply bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl;
+}
+
+.glass-indigo {
+  @apply bg-indigo-600/20 backdrop-blur-md border border-white/10;
+}
+
+.accent-shadow {
+  box-shadow: 0 10px 40px -10px rgba(79, 70, 229, 0.3);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}

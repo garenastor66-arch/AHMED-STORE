@@ -1,0 +1,151 @@
+{
+  "entities": {
+    "user": {
+      "title": "User",
+      "description": "Stores user profile and wallet balance.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "walletBalance": { "type": "number", "description": "Current balance in the user's internal wallet." },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "walletBalance"]
+    },
+    "game": {
+      "title": "Game",
+      "description": "Information about a game that can be charged.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" }
+      },
+      "required": ["id", "name"]
+    },
+    "product": {
+      "title": "Product",
+      "description": "A specific charging package for a game (e.g., 60 UC).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "gameId": { "type": "string" },
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "amount": { "type": "string", "description": "The amount of game currency (e.g., '60 UC', '100 Diamonds')." }
+      },
+      "required": ["id", "gameId", "name", "price"]
+    },
+    "order": {
+      "title": "Order",
+      "description": "A record of a game charging purchase.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "productId": { "type": "string" },
+        "gameId": { "type": "string" },
+        "playerTag": { "type": "string", "description": "The target player ID or tag in the game." },
+        "price": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "completed", "failed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "productId", "gameId", "playerTag", "status"]
+    },
+    "transaction": {
+      "title": "Transaction",
+      "description": "Records of wallet deposits or purchases.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "amount": { "type": "number" },
+        "type": { "type": "string", "enum": ["deposit", "purchase"] },
+        "status": { "type": "string", "enum": ["pending", "completed", "failed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "amount", "type", "status"]
+    },
+    "chargeCode": {
+      "title": "Charge Code",
+      "description": "Prepaid codes that users can use to top up their wallet.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "code": { "type": "string" },
+        "amount": { "type": "number" },
+        "isUsed": { "type": "boolean" },
+        "usedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "amount", "isUsed"]
+    },
+    "depositRequest": {
+      "title": "Deposit Request",
+      "description": "A request for a manual deposit via My Cash.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "amount": { "type": "number" },
+        "receiptUrl": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "amount", "receiptUrl", "status"]
+    },
+    "notification": {
+      "title": "Notification",
+      "description": "Messages for users, including charge codes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "chargeCode": { "type": "string" },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "message", "isRead"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "user",
+      "description": "User profiles and balances."
+    },
+    "/games/{gameId}": {
+      "schema": "game",
+      "description": "Games available for charging."
+    },
+    "/games/{gameId}/products/{productId}": {
+      "schema": "product",
+      "description": "Products/packages for each game."
+    },
+    "/orders/{orderId}": {
+      "schema": "order",
+      "description": "Charging orders placed by users."
+    },
+    "/transactions/{transactionId}": {
+      "schema": "transaction",
+      "description": "Wallet history."
+    },
+    "/chargeCodes/{codeId}": {
+      "schema": "chargeCode",
+      "description": "Valid prepaid codes for wallet top-up."
+    },
+    "/depositRequests/{requestId}": {
+      "schema": "depositRequest",
+      "description": "Manual deposit receipts sent to developer."
+    },
+    "/notifications/{notificationId}": {
+      "schema": "notification",
+      "description": "User notifications including issued codes."
+    }
+  }
+}

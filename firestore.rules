@@ -1,0 +1,118 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() { return request.auth != null; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+    function isAdmin() { 
+      return isSignedIn() && (
+        request.auth.token.email == 'bedry312@gmail.com' || 
+        request.auth.token.email == 'ahmedhafiz7799@gmail.com'
+      ); 
+    }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    match /users/{userId} {
+      function isValidUser(data) {
+        return data.userId == request.auth.uid &&
+               data.email is string &&
+               data.displayName is string &&
+               data.walletBalance is number &&
+               data.walletBalance >= 0;
+      }
+      
+      allow get: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && isValidUser(incoming()) && incoming().walletBalance == 0;
+      allow update: if isOwner(userId) && isValidUser(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['displayName']) ||
+        isAdmin()
+      );
+    }
+
+    match /games/{gameId} {
+      allow read: if true;
+      allow write: if isAdmin();
+      
+      match /products/{productId} {
+        allow read: if true;
+        allow write: if isAdmin();
+      }
+    }
+
+    match /orders/{orderId} {
+      function isValidOrder(data) {
+        return data.userId == request.auth.uid &&
+               isValidId(data.gameId) &&
+               isValidId(data.productId) &&
+               data.price is number &&
+               data.price >= 0 &&
+               data.playerTag is string &&
+               data.playerTag.size() <= 64 &&
+               data.status in ['pending', 'completed', 'failed'];
+      }
+
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidOrder(incoming()) && incoming().status == 'pending';
+      allow update: if isAdmin();
+    }
+
+    match /transactions/{transactionId} {
+      function isValidTransaction(data) {
+        return data.userId == request.auth.uid &&
+               data.amount is number &&
+               data.amount != 0 &&
+               data.type in ['deposit', 'purchase'] &&
+               data.status in ['pending', 'completed', 'failed'];
+      }
+
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidTransaction(incoming());
+      allow update: if isAdmin();
+    }
+
+    match /chargeCodes/{codeId} {
+      allow read: if isAdmin() || (isSignedIn() && !resource.data.isUsed);
+      allow update: if isSignedIn() && (
+        (!existing().isUsed && incoming().isUsed && incoming().usedBy == request.auth.uid && 
+         incoming().diff(existing()).affectedKeys().hasOnly(['isUsed', 'usedBy'])) ||
+        isAdmin()
+      );
+      allow create, delete: if isAdmin();
+    }
+
+    match /depositRequests/{requestId} {
+      function isValidRequest(data) {
+        return data.userId == request.auth.uid &&
+               data.amount in [1000, 5000, 10000, 20000, 30000, 40000, 50000] &&
+               data.receiptUrl is string &&
+               data.status == 'pending';
+      }
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow get: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isValidRequest(incoming());
+      allow update: if isAdmin();
+    }
+
+    match /notifications/{notificationId} {
+      function isValidNotification(data) {
+        return isValidId(data.userId) &&
+               data.title is string &&
+               data.message is string &&
+               data.isRead is bool;
+      }
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow get: if isOwner(resource.data.userId) || isAdmin(); 
+      allow create: if isAdmin();
+      allow update: if (isOwner(resource.data.userId) || isAdmin()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['isRead'])
+      );
+    }
+  }
+}
